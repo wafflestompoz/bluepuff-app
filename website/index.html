@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--HEAD-START-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="bluepuff is the race-day forecast for dinghy sailors: the chance of racing at your first gun, wind shifts, rig setup, tide and chop, corrected with on-water wind stations near your course.">
+<link rel="canonical" href="https://bluepuff.app/">
+<meta name="theme-color" content="#0A4DA8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="bluepuff · Know the breeze before the gun">
+<meta property="og:description" content="The race-day forecast for dinghy sailors: odds of racing, shifts, rig, tide and chop, pinned to your first gun.">
+<meta property="og:image" content="https://bluepuff.app/assets/og.png">
+<meta property="og:url" content="https://bluepuff.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" href="fonts/bigshoulders-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://bluepuff.app/#org",
+      "name": "bluepuff",
+      "url": "https://bluepuff.app/",
+      "logo": "https://bluepuff.app/assets/icon.png",
+      "slogan": "Know the breeze before the gun."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://bluepuff.app/#site",
+      "url": "https://bluepuff.app/",
+      "name": "bluepuff",
+      "publisher": { "@id": "https://bluepuff.app/#org" }
+    },
+    {
+      "@type": "MobileApplication",
+      "name": "bluepuff",
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "SportsApplication",
+      "description": "Race-day forecast for dinghy sailors: chance of racing at the first gun, wind shifts, rig setup by wind band, tide, stream and chop, corrected with on-water wind stations and club sensors.",
+      "publisher": { "@id": "https://bluepuff.app/#org" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Can I download bluepuff yet?", "acceptedAnswer": { "@type": "Answer", "text": "Not yet. bluepuff is coming to iPhone and Android. Join the launch list and we will email you once, on the day it is out." } },
+        { "@type": "Question", "name": "What does the race call percentage mean?", "acceptedAnswer": { "@type": "Answer", "text": "bluepuff runs your race window through 51 versions of the forecast. The percentage is the share of those runs in which the wind at your first gun stays inside your class's racing limits." } },
+        { "@type": "Question", "name": "Does it work if my club has no wind station?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, using the forecast models and the nearest stations. It is sharpest where there is an on-water wind reading near your course, which is why club plans can include a wind sensor." } },
+        { "@type": "Question", "name": "Which clubs are covered?", "acceptedAnswer": { "@type": "Answer", "text": "Briefings are built for 100 clubs in Europe and Australia so far, with more added on request." } }
+      ]
+    }
+  ]
+}
+</script>
+<!--HEAD-END-->
+<title>bluepuff · Know the breeze before the gun</title>
+<!--ARTIFACT-START-->
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: drenched Regatta-blue water hero with a live wind field and a working briefing; then race day told as a timeline, the forecast's sources on deep water, prices, clubs, a closing call on blue. */
+:root{
+  --regatta:#0A4DA8;
+  --regatta-dark:#083F8C;
+  --deep:#041F44;
+  --deep-2:#0A2A57;
+  --ice:#F2F8FF;
+  --mist:#D2E8FF;
+  --ink:#0A2A57;
+  --ink-2:#34567F;
+  --on-blue-2:#C9DCF5;
+  --on-deep-2:#A9BEDD;
+  --sun:#FFD23F;
+  --port:#C8323A;
+  --stbd:#11804F;
+  --line:#B5CDEE;
+
+  --f-display:"Big Shoulders","Arial Narrow",sans-serif;
+  --f-body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",sans-serif;
+  --f-data:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,monospace;
+
+  --gutter:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+  --wrap:1180px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+  scrollbar-color:var(--regatta) var(--ice);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ice);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.55;caret-color:var(--regatta);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--regatta)}
+::selection{background:var(--mist);color:var(--deep)}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+  :focus-visible{outline:3px solid var(--ice);outline-offset:3px;border-radius:4px}
+.ice :focus-visible,.pricing :focus-visible,.clubs :focus-visible,.faq :focus-visible,.screens :focus-visible,.console :focus-visible,.field-row :focus-visible{outline-color:var(--regatta)}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:.95;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.6rem,6vw,4.5rem)}
+h3{font-size:clamp(1.6rem,2.6vw,2rem);line-height:1}
+p{margin:0;text-wrap:pretty}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r)}
+.lede{font-size:clamp(1.1rem,1.6vw,1.3rem);max-width:38ch}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100;background:var(--ice);color:var(--deep);padding:.6rem 1rem;border-radius:8px}
+
+/* ---------- header ---------- */
+.site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--regatta);color:var(--ice);transition:box-shadow .3s}
+.site-head.scrolled{box-shadow:0 8px 24px -12px rgba(2,16,40,.55)}
+.site-head .wrap{display:flex;align-items:center;gap:1.5rem;min-height:68px}
+.brand{display:flex;align-items:center;flex:none}
+.brand img{width:132px;height:auto}
+.nav{display:flex;gap:1.6rem;margin-left:auto;font-weight:600;font-size:.98rem}
+.nav a{text-decoration:none;color:var(--on-blue-2);padding:.4rem 0;position:relative}
+.nav a:hover{color:var(--ice)}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ice);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav a:hover::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.3rem;border-radius:999px;border:0;font:700 1rem/1 var(--f-body);text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),background-color .2s,box-shadow .2s;white-space:nowrap}
+.btn-cta{background:var(--deep);color:var(--ice)}
+.btn-cta:hover{background:#0B2D5E;box-shadow:0 6px 18px -6px rgba(2,16,40,.6);transform:translateY(-1px)}
+.btn-cta:active{transform:translateY(0)}
+.btn-ice{background:var(--ice);color:var(--deep)}
+.btn-ice:hover{background:#fff;box-shadow:0 6px 18px -6px rgba(2,16,40,.5);transform:translateY(-1px)}
+.btn-blue{background:var(--regatta);color:var(--ice)}
+.btn-blue:hover{background:var(--regatta-dark);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--regatta);box-shadow:inset 0 0 0 2px var(--regatta)}
+.btn-ghost:hover{background:var(--regatta);color:var(--ice)}
+.btn[disabled]{opacity:.6;cursor:progress;transform:none}
+.head-cta{min-height:42px;font-size:.95rem}
+.menu-btn{display:none;margin-left:auto;background:none;border:0;color:var(--ice);width:48px;height:48px;border-radius:10px;cursor:pointer}
+.menu-btn svg{width:26px;height:26px}
+@media (max-width:860px){
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--regatta-dark);padding:.5rem var(--gutter-r) 1rem var(--gutter);margin:0;display:none;font-size:1.15rem}
+  .nav.open{display:flex}
+  .nav a{padding:.8rem 0;border-bottom:1px solid rgba(210,232,255,.15)}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center}
+  .head-cta{display:none}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--regatta);color:var(--ice);overflow:hidden;isolation:isolate}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(2rem,5vw,4.5rem);align-items:center;padding-block:clamp(2.5rem,6vw,5rem) clamp(3rem,7vw,6rem)}
+.hero h1{font-size:clamp(3.6rem,9.2vw,6rem);line-height:.86;letter-spacing:-.015em}
+.hero h1 .gun{color:var(--sun)}
+.hero .lede{margin-top:1.4rem;color:var(--ice)}
+.hero-copy{min-width:0}
+.signup{margin-top:2rem;max-width:30rem}
+.signup label{display:block;font-weight:700;margin-bottom:.55rem}
+.field-row{display:flex;gap:.5rem;background:var(--ice);padding:.35rem;border-radius:999px;box-shadow:0 10px 30px -12px rgba(2,16,40,.6)}
+.field-row input{flex:1;min-width:0;border:0;background:transparent;padding:0 1rem;font:500 1.05rem var(--f-body);color:var(--ink);border-radius:999px;min-height:48px}
+.field-row input::placeholder{color:#5A7499}
+.field-row input:focus-visible{outline:2px solid var(--regatta);outline-offset:0}
+.form-note{margin-top:.7rem;font-size:.93rem;color:var(--on-blue-2)}
+.form-msg{margin-top:.7rem;font-weight:700}
+.form-msg:empty{display:none}
+.form-msg.err{color:var(--ice);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+@media (max-width:520px){.field-row{flex-direction:column;border-radius:18px;padding:.4rem}.field-row .btn{width:100%}}
+
+/* briefing console */
+.console{background:var(--ice);color:var(--ink);border-radius:20px;box-shadow:0 30px 70px -24px rgba(2,16,40,.75);overflow:hidden;min-width:0}
+.c-top{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;padding:1.1rem 1.25rem .4rem;flex-wrap:wrap}
+.c-club{font-weight:700}
+.c-sample{font-size:.8rem;color:var(--ink-2);letter-spacing:.04em;text-transform:uppercase;font-weight:700}
+.classes{display:flex;gap:.4rem;padding:.3rem 1.25rem .9rem;flex-wrap:wrap}
+.classes button{min-height:38px;padding:0 1rem;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:800 1.15rem var(--f-display);letter-spacing:.01em;cursor:pointer;transition:background-color .2s,border-color .2s}
+.classes button:hover{border-color:var(--regatta)}
+.classes button[aria-pressed="true"]{background:var(--regatta);border-color:var(--regatta);color:var(--ice)}
+.call{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;align-items:center;padding:1rem 1.25rem;border-top:1px solid var(--mist)}
+.call-pct{font-family:var(--f-display);font-weight:800;font-size:4.4rem;line-height:.85;letter-spacing:-.02em;color:var(--regatta);font-variant-numeric:tabular-nums;grid-row:span 2}
+.pill{justify-self:start;font:800 .78rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:.45rem .65rem;border-radius:6px}
+.pill.on{background:var(--sun);color:var(--deep)}
+.pill.doubt{background:var(--mist);color:var(--ink)}
+.pill.off{background:var(--deep);color:var(--ice)}
+.call-text{font-size:.95rem;color:var(--ink-2);line-height:1.35}
+.runs{display:grid;grid-template-columns:repeat(17,minmax(0,13px));justify-content:space-between;gap:5px 3px;padding:0 1.25rem 1rem}
+.runs i{display:block;aspect-ratio:1;border-radius:50%;background:var(--regatta);transition:background-color .35s var(--ease),transform .35s var(--ease)}
+.runs i.out{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);transform:scale(.8)}
+.runs-cap{grid-column:1/-1;font-size:.8rem;color:var(--ink-2);margin-top:.35rem}
+.wind{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;background:var(--deep);color:var(--ice)}
+.wind svg{flex:none;width:52px;height:52px}
+.wind-arrow{transition:transform .6s var(--ease);transform-origin:26px 26px}
+.wind-kn{font-family:var(--f-display);font-weight:800;font-size:2.2rem;line-height:1}
+.wind-sub{font-size:.92rem;color:var(--on-deep-2)}
+.rows{margin:0;padding:.4rem 1.25rem .6rem}
+.rows div{display:grid;grid-template-columns:5.2rem 1fr;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--mist)}
+.rows div:last-child{border-bottom:0}
+.rows dt{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding-top:.1rem}
+.rows dd{margin:0;font-size:.97rem;line-height:1.4}
+.tack{font-weight:800}
+.tack.p{color:var(--port)}
+.tack.s{color:var(--stbd)}
+.scrub{padding:.9rem 1.25rem 1.2rem;background:var(--mist)}
+.scrub label{display:flex;justify-content:space-between;font-weight:700;font-size:.95rem;margin-bottom:.4rem}
+.scrub output{font-family:var(--f-data);font-weight:700;color:var(--regatta)}
+.scrub input[type=range]{width:100%;accent-color:var(--regatta);height:32px;cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-family:var(--f-data);font-size:.75rem;color:var(--ink-2)}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr}.console{max-width:560px}}
+@media (max-width:420px){.call-pct{font-size:3.6rem}.rows div{grid-template-columns:4.4rem 1fr}}
+
+/* ---------- race day timeline ---------- */
+section{scroll-margin-top:80px}
+.raceday{padding-block:clamp(4rem,9vw,7.5rem)}
+.sec-head{display:grid;gap:1.1rem;max-width:44rem;margin-bottom:clamp(2.5rem,5vw,4rem)}
+.sec-head p{color:var(--ink-2);font-size:1.15rem;max-width:40rem}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.stop{display:grid;grid-template-columns:9.5rem minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);padding-block:2rem;border-top:2px solid var(--deep);align-items:start}
+.stop:last-child{border-bottom:2px solid var(--deep)}
+.when{font-family:var(--f-data);font-weight:700;font-size:1.05rem;color:var(--regatta);line-height:1.25}
+.when-word{font-family:var(--f-body);font-weight:800}
+.when small{display:block;font-family:var(--f-body);font-weight:600;font-size:.85rem;color:var(--ink-2)}
+.stop h3{margin-bottom:.7rem}
+.stop p{color:var(--ink-2);max-width:34rem}
+.stop .visual{min-width:0}
+@media (max-width:900px){.stop{grid-template-columns:1fr;gap:.8rem}.stop>div:nth-child(2){order:-1}.when{display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}.when small{display:inline}}
+
+/* visuals inside the timeline */
+.bands{display:grid;gap:.5rem}
+.band-bar{display:flex;height:56px;border-radius:10px;overflow:hidden;font-weight:800}
+.band-bar span{display:flex;align-items:center;justify-content:center;font-family:var(--f-data);font-size:.95rem}
+.b-light{background:var(--mist);color:var(--ink)}
+.b-med{background:var(--regatta);color:var(--ice)}
+.b-heavy{background:var(--deep);color:var(--ice)}
+.band-key{display:flex;justify-content:space-between;font-size:.85rem;color:var(--ink-2)}
+.notice{background:var(--deep);color:var(--ice);border-radius:16px;padding:1rem 1.1rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;align-items:center;box-shadow:0 14px 30px -18px rgba(2,16,40,.7)}
+.notice img{width:40px;height:40px;border-radius:10px;grid-row:span 2}
+.notice b{font-size:.95rem}
+.notice span{color:var(--on-deep-2);font-size:.95rem}
+.live{border:2px solid var(--deep);border-radius:16px;padding:1rem 1.15rem;display:grid;gap:.15rem}
+.live .src{font-size:.88rem;color:var(--ink-2);display:flex;align-items:center;gap:.45rem}
+.live.call-card{border-color:var(--regatta)}
+.live.call-card .src::before{display:none}
+.live .src::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--stbd);box-shadow:0 1px 3px rgba(17,128,79,.6)}
+.live strong{font-family:var(--f-display);font-size:2.1rem;font-weight:800;line-height:1.05}
+.shift{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.shift div{border-radius:14px;padding:.9rem 1rem;background:#fff;border:1.5px solid var(--line)}
+.shift .lbl{font-weight:800;text-transform:uppercase;letter-spacing:.07em;font-size:.82rem}
+.shift p{font-size:.95rem;color:var(--ink);margin-top:.3rem}
+.tide{border-collapse:collapse;width:100%;font-size:.95rem}
+.tide th{font-weight:600;color:var(--ink-2);text-align:left;font-size:.82rem;padding:.2rem .5rem .2rem 0}
+.tide td{font-family:var(--f-data);font-weight:700;padding:.15rem .5rem .55rem 0;font-size:1.15rem}
+.tide td small{display:block;font-weight:400;font-size:.78rem;color:var(--ink-2)}
+.chop{display:flex;gap:1.5rem;margin-top:.4rem;flex-wrap:wrap;font-size:.95rem}
+.chop b{font-variant-numeric:tabular-nums}
+
+/* ---------- app screens ---------- */
+.screens{background:var(--mist);padding-block:clamp(4rem,8vw,6.5rem);overflow:hidden}
+.screens .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(2rem,5vw,4rem);align-items:center}
+.screens .sec-head{margin:0}
+.phones{display:flex;gap:clamp(.8rem,2.5vw,1.8rem);justify-content:center;align-items:flex-start}
+.phone{flex:1;max-width:280px;background:var(--deep);padding:10px;border-radius:38px;box-shadow:0 30px 60px -28px rgba(2,16,40,.8)}
+.phone img{border-radius:29px;width:100%}
+.phone:nth-child(2){margin-top:3.5rem}
+.screens figure{min-width:0}
+.screens figcaption{font-size:.85rem;color:var(--ink-2);margin-top:1rem;text-align:center}
+@media (max-width:900px){.screens .wrap{grid-template-columns:1fr}}
+@media (max-width:640px){.phones{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem}.phone{flex:0 0 min(78vw,290px);max-width:none;scroll-snap-align:start}.phone:nth-child(2){margin-top:0}}
+
+/* ---------- source / how it works ---------- */
+.source{background:var(--deep);color:var(--ice);padding-block:clamp(4rem,9vw,7rem)}
+.source .sec-head p{color:var(--on-deep-2)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:none}
+.flow > div{padding:1.6rem clamp(1rem,2.5vw,2rem) 1.6rem 0;border-top:2px solid var(--mist);position:relative}
+.flow > div + div{padding-left:clamp(1rem,2.5vw,2rem);border-left:1px solid rgba(169,190,221,.25)}
+.flow h3{color:var(--ice);margin-bottom:.8rem}
+.flow p{color:var(--on-deep-2)}
+.flow ul{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.45rem}
+.flow li{display:flex;gap:.6rem;align-items:baseline}
+.flow li::before{content:"";flex:none;width:12px;height:2px;background:var(--on-deep-2);transform:translateY(-.3em)}
+.honest{margin-top:3rem;display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:start;max-width:52rem;padding:1.4rem 1.5rem;border-radius:16px;background:var(--deep-2)}
+.honest svg{width:40px;height:40px;color:var(--sun)}
+.honest p{color:var(--ice)}
+.honest p + p{color:var(--on-deep-2);margin-top:.4rem}
+@media (max-width:860px){.flow{grid-template-columns:1fr}.flow > div + div{padding-left:0;border-left:0}}
+
+/* ---------- pricing ---------- */
+.pricing{padding-block:clamp(4rem,9vw,7rem)}
+.bill{justify-self:start;display:inline-flex;background:var(--mist);border-radius:999px;padding:4px;gap:2px;margin-top:.5rem}
+.bill button{min-height:40px;padding:0 1.1rem;border:0;border-radius:999px;background:transparent;color:var(--ink);font:700 .95rem var(--f-body);cursor:pointer}
+.bill button[aria-pressed="true"]{background:var(--deep);color:var(--ice)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:2.5rem;align-items:stretch}
+.plan{border-radius:20px;padding:1.6rem;display:flex;flex-direction:column;gap:1rem;background:#fff;border:1.5px solid var(--line)}
+.plan.feature{background:var(--regatta);color:var(--ice);border-color:var(--regatta)}
+.plan h3{font-size:2rem}
+.price{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.price b{font-family:var(--f-display);font-weight:800;font-size:3.6rem;line-height:.9;font-variant-numeric:tabular-nums}
+.price span{font-size:.95rem;opacity:.85}
+.plan .per{font-size:.9rem;min-height:1.4em;color:var(--ink-2)}
+.plan.feature .per{color:var(--on-blue-2)}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:.55rem;flex:1}
+.plan li{display:grid;grid-template-columns:20px 1fr;gap:.6rem;font-size:.98rem;line-height:1.4}
+.plan li svg{width:20px;height:20px;margin-top:.1rem;color:var(--regatta)}
+.plan.feature li svg{color:var(--ice)}
+.plan .btn{align-self:stretch}
+.price-note{margin-top:1.2rem;font-size:.9rem;color:var(--ink-2)}
+@media (max-width:900px){.plans{grid-template-columns:1fr;max-width:520px}}
+
+/* ---------- clubs ---------- */
+.clubs{background:var(--mist);padding-block:clamp(4rem,9vw,7rem);border-top:1.5px solid var(--line)}
+.club-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,5vw,4rem)}
+.club-feats{list-style:none;margin:0;padding:0;display:grid;gap:1.4rem}
+.club-feats li{display:grid;grid-template-columns:44px 1fr;gap:1rem}
+.club-feats svg{width:44px;height:44px;color:var(--regatta)}
+.club-feats b{display:block;font-size:1.1rem;margin-bottom:.15rem}
+.club-feats span{color:var(--ink-2)}
+.tiers{width:100%;border-collapse:collapse;font-size:.98rem}
+.tiers caption{text-align:left;font-family:var(--f-display);font-weight:800;font-size:1.9rem;padding-bottom:.8rem}
+.tiers th,.tiers td{text-align:left;padding:.9rem .8rem .9rem 0;border-bottom:1.5px solid var(--line);vertical-align:top}
+.tiers thead th{white-space:nowrap;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);border-bottom:2px solid var(--deep)}
+.tiers tbody th{font-family:var(--f-display);font-weight:800;font-size:1.45rem;line-height:1;white-space:nowrap}
+.tiers td.eur{font-family:var(--f-display);font-weight:800;font-size:1.45rem;line-height:1;white-space:nowrap}
+.tiers td small{display:block;color:var(--ink-2);font-size:.85rem}
+.table-box{overflow-x:auto}
+.sensor-note{margin-top:1rem;font-size:.93rem;color:var(--ink-2)}
+.club-form{margin-top:2.5rem;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;padding:1.4rem;border-radius:20px;background:var(--ice)}
+.club-form h3{grid-column:1/-1;font-size:1.7rem}
+.club-form .f{display:grid;gap:.3rem}
+.club-form .f.wide{grid-column:1/-1}
+.club-form label{font-weight:700;font-size:.92rem}
+.club-form input,.club-form select{min-height:46px;border-radius:10px;border:1.5px solid var(--line);padding:0 .8rem;font:500 1rem var(--f-body);color:var(--ink);background:#fff;width:100%;min-width:0}
+.club-form input:focus-visible,.club-form select:focus-visible{outline:2px solid var(--regatta);outline-offset:1px;border-color:var(--regatta)}
+.club-form input[aria-invalid="true"]{border-color:var(--port)}
+.club-form .actions{grid-column:1/-1;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.club-form .form-msg{margin:0;color:var(--ink)}
+.club-form .form-msg.err{color:var(--port)}
+@media (max-width:900px){.club-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.club-form{grid-template-columns:1fr}}
+
+/* ---------- faq ---------- */
+.faq{padding-block:clamp(4rem,9vw,7rem)}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,5vw,4rem)}
+.faq details{border-bottom:1.5px solid var(--line)}
+.faq details:first-of-type{border-top:2px solid var(--deep)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.15rem 0;font-weight:700;font-size:1.12rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{flex:none;width:22px;height:22px;color:var(--regatta);transition:transform .3s var(--ease)}
+.faq details[open] summary svg{transform:rotate(45deg)}
+.faq details p{padding:0 0 1.2rem;color:var(--ink-2);max-width:60ch}
+@media (max-width:860px){.faq .wrap{grid-template-columns:1fr}}
+
+/* ---------- close ---------- */
+.close{background:var(--regatta);color:var(--ice);padding-block:clamp(4rem,9vw,7rem);position:relative;overflow:hidden}
+.close .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:2rem;align-items:end}
+.close h2{font-size:clamp(3rem,8vw,6rem);line-height:.88}
+.close h2 span{color:var(--on-blue-2)}
+.close .signup{margin-top:0}
+.close-mark{position:absolute;right:-3vw;top:50%;transform:translateY(-50%);width:min(52vw,620px);height:min(52vw,620px);color:var(--regatta-dark);z-index:0;pointer-events:none}
+.close .wrap{position:relative;z-index:1}
+@media (max-width:860px){.close .wrap{grid-template-columns:1fr}}
+
+/* ---------- footer ---------- */
+.foot{background:var(--deep);color:var(--on-deep-2);padding-block:3rem calc(2.5rem + env(safe-area-inset-bottom,0px));font-size:.92rem}
+.foot .wrap{display:grid;grid-template-columns:auto 1fr;gap:1.5rem 3rem;align-items:start}
+.foot img{width:120px}
+.foot p{max-width:62ch}
+.foot nav{display:flex;gap:1.4rem;flex-wrap:wrap;grid-column:2}
+.foot a{color:var(--ice)}
+@media (max-width:700px){.foot .wrap{grid-template-columns:1fr}.foot nav{grid-column:1}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="m-puff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5h9.5a3 3 0 1 0-3-3"/><path d="M2.5 12h15a3.2 3.2 0 1 1-3.2 3.2"/><path d="M2.5 16.5h6"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3.5"/><path d="M5 4.5h12.5l-2.5 4 2.5 4H5"/></g></symbol>
+  <symbol id="i-mast" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8"/><path d="M8 21h8"/><path d="M6 6.5a8 8 0 0 1 12 0"/><path d="M8.6 9.3a4.4 4.4 0 0 1 6.8 0"/><circle cx="12" cy="11.2" r="1.1" fill="currentColor"/></g></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/><path d="M6.5 12.5l3-3 2.5 2 5-4.5"/></g></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M13 14h3M8 17h3"/></g></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 7h17M3.5 12h17M3.5 17h17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="bluepuff home"><img src="assets/wordmark.png" alt="bluepuff" width="640" height="129"></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#race-day">Race day</a>
+      <a href="#forecast">The forecast</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#clubs">For clubs</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-ice head-cta" href="#join">Join the launch list</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <canvas id="wind" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 id="hero-title">Know the breeze before the <span class="gun">gun.</span></h1>
+        <p class="lede">bluepuff is the race-day forecast for dinghy sailors. It tells you the chance of racing at your first gun, which way the wind will shift, how to rig, and what the tide and chop will do on your course.</p>
+        <form class="signup" id="join" data-endpoint="" novalidate>
+          <label for="email-hero">Get it the day it launches</label>
+          <div class="field-row">
+            <input id="email-hero" name="email" type="email" autocomplete="email" placeholder="you@yourclub.org" required>
+            <button class="btn btn-cta" type="submit">Join the launch list</button>
+          </div>
+          <p class="form-msg" role="status" aria-live="polite"></p>
+          <p class="form-note">Coming to iPhone and Android. Free for your home club.</p>
+        </form>
+      </div>
+
+      <div class="console" aria-label="Sample briefing you can try">
+        <div class="c-top">
+          <span class="c-club">Hayling Island SC · Saturday</span>
+          <span class="c-sample">Sample briefing</span>
+        </div>
+        <div class="classes" role="group" aria-label="Class">
+          <button type="button" data-class="ilca" aria-pressed="true">ILCA 6</button>
+          <button type="button" data-class="420" aria-pressed="false">420</button>
+          <button type="button" data-class="oppy" aria-pressed="false">Optimist</button>
+        </div>
+        <div class="call">
+          <span class="call-pct" id="c-pct">97%</span>
+          <span class="pill on" id="c-pill">Racing on</span>
+          <span class="call-text" id="c-text">chance the wind stays inside ILCA 6 limits at the gun</span>
+        </div>
+        <div class="runs" id="c-runs" aria-hidden="true"></div>
+        <div class="wind">
+          <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#A9BEDD" stroke-opacity=".4" stroke-width="1.5"/><g class="wind-arrow" id="c-arrow"><path d="M26 6v32" stroke="#F2F8FF" stroke-width="3" stroke-linecap="round"/><path d="M18 31l8 10 8-10" fill="none" stroke="#F2F8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+          <div>
+            <div class="wind-kn"><span id="c-kn">12</span> kn, gusts <span id="c-gust">17</span></div>
+            <div class="wind-sub">from <span id="c-dir">SW 218°</span> at the gun</div>
+          </div>
+        </div>
+        <dl class="rows">
+          <div><dt>Shift</dt><dd id="c-shift"></dd></div>
+          <div><dt>Rig</dt><dd id="c-rig"></dd></div>
+          <div><dt>Tide</dt><dd id="c-tide"></dd></div>
+          <div><dt>Chop</dt><dd id="c-chop"></dd></div>
+        </dl>
+        <div class="scrub">
+          <label for="gun">Move the first gun <output id="gun-out" for="gun">11:00</output></label>
+          <input id="gun" type="range" min="0" max="8" step="1" value="2" aria-describedby="gun-ticks">
+          <div class="ticks" id="gun-ticks"><span>10:00</span><span>12:00</span><span>14:00</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="raceday ice" id="race-day" aria-labelledby="rd-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="rd-title">From the night before to the first beat</h2>
+        <p>Your briefing follows race day. Each answer is worked out for your club, your class and the time of your first gun. The examples below use sample data.</p>
+      </div>
+      <ol class="timeline">
+        <li class="stop">
+          <div class="when">21:00<small>the night before</small></div>
+          <div><h3>Will we race?</h3><p>The race call gives the chance that the wind stays inside your class's limits at the gun. It comes from 51 runs of the forecast, so you see how sure it is as well as what it says.</p></div>
+          <div class="visual">
+            <div class="live call-card">
+              <span class="src">Race call · 11:00 · ILCA 6</span>
+              <strong>98% chance of racing</strong>
+              <span style="color:var(--ink-2)">50 of 51 runs inside the limits.</span>
+            </div>
+          </div>
+        </li>
+        <li class="stop">
+          <div class="when">08:30<small>in the dinghy park</small></div>
+          <div><h3>How do I rig?</h3><p>Your class's light, medium and heavy bands, with the odds of each at the gun and a setup note for the most likely one.</p></div>
+          <div class="visual bands">
+            <div class="band-bar" role="img" aria-label="Wind band odds at the gun: light 12 percent, medium 71 percent, heavy 17 percent">
+              <span class="b-light" style="flex:12">12%</span><span class="b-med" style="flex:71">71% medium</span><span class="b-heavy" style="flex:17">17%</span>
+            </div>
+            <div class="band-key"><span>Light under 8 kn</span><span>Heavy over 14 kn</span></div>
+            <p style="color:var(--ink)">Vang on, outhaul two fists off the boom, full hike.</p>
+          </div>
+        </li>
+        <li class="stop">
+          <div class="when">09:40<small>from the race office</small></div>
+          <div><h3>What has the race officer said?</h3><p>Notices from your club's race office land on your phone: briefing times, course changes, postponements.</p></div>
+          <div class="visual">
+            <div class="notice"><img src="assets/icon.png" alt="" width="40" height="40"><b>Race office · Hayling Island SC</b><span>Briefing 10:00 in the bar. Course 2.</span></div>
+          </div>
+        </li>
+        <li class="stop">
+          <div class="when">10:40<small>on the water</small></div>
+          <div><h3>What is it doing right now?</h3><p>Live wind from your club's own sensor, so the last check before the warning signal is a reading, not a guess.</p></div>
+          <div class="visual">
+            <div class="live"><span class="src">Club sensor · just now</span><strong>12 kn, gusts 17 from SW</strong></div>
+          </div>
+        </li>
+        <li class="stop">
+          <div class="when">11:00<small>gun, then the first beat</small></div>
+          <div><h3>Which side pays?</h3><p>When a shift is likely, bluepuff says which way, when it arrives, how many runs agree, and which tack it lifts. Red and green only ever mean port and starboard, and they are always labelled.</p></div>
+          <div class="visual shift">
+            <div><span class="lbl tack p">Port</span><p>Pays early. Get right before the shift arrives around 13:00.</p></div>
+            <div><span class="lbl tack s">Starboard</span><p>Lifted after the 20° right shift.</p></div>
+          </div>
+        </li>
+        <li class="stop">
+          <div class="when when-word">All race<small>tide, stream and chop</small></div>
+          <div><h3>What is the water doing?</h3><p>High and low water, the stream through your race window, and chop worked out from wind, fetch and depth on your course.</p></div>
+          <div class="visual">
+            <table class="tide">
+              <thead><tr><th scope="col">High</th><th scope="col">Low</th><th scope="col">High</th><th scope="col">Low</th></tr></thead>
+              <tbody><tr><td>03:56<small>1.8 m</small></td><td>10:09<small>−1.8 m</small></td><td>16:21<small>1.8 m</small></td><td>22:34<small>−1.8 m</small></td></tr></tbody>
+            </table>
+            <div class="chop"><span>Chop <b>0.35 m</b> every <b>3 s</b></span><span>Stream <b>0.5 kn</b> to ENE</span></div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="screens" aria-labelledby="sc-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="sc-title">Two tabs do most of the work</h2>
+        <p>Race has the call, the wind through your race window, shifts and rig. Water has the tides, stream and chop for each race day.</p>
+      </div>
+      <figure style="margin:0">
+        <div class="phones">
+          <div class="phone"><img src="assets/app-race.png" alt="bluepuff Race tab: 97% chance of racing for the 11:00 ILCA 6 start, wind 8 knots from south-south-west, a 20 degree right shift by 13:00 and light-air rig advice" width="390" height="844" loading="lazy"></div>
+          <div class="phone"><img src="assets/app-water.png" alt="bluepuff Water tab: high and low water times, chop and stream for three race days at Hayling Island SC" width="390" height="844" loading="lazy"></div>
+        </div>
+        <figcaption>Screens from the development build, showing a different sample day.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="source" id="forecast" aria-labelledby="src-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="src-title">Where the numbers come from</h2>
+        <p>bluepuff blends the big weather models, then checks them against what the wind is actually doing on the water near you.</p>
+      </div>
+      <div class="flow">
+        <div>
+          <h3>Models</h3>
+          <p>Global and regional forecasts, plus waves and tides.</p>
+          <ul><li>ECMWF, with its 51-run ensemble</li><li>DWD ICON</li><li>Météo-France AROME</li><li>Copernicus Marine waves and tides</li></ul>
+        </div>
+        <div>
+          <h3>Your water</h3>
+          <p>Corrected for your race area.</p>
+          <ul><li>On-water wind stations, ahead of airport and inland ones</li><li>Your club's own sensor, where there is one</li><li>Shelter from the shore, trees, buildings and hills</li></ul>
+        </div>
+        <div>
+          <h3>Your gun</h3>
+          <p>Turned into the answers you race on.</p>
+          <ul><li>Chance of racing for your class</li><li>Shifts, and which tack they lift</li><li>Rig band, tide and chop</li></ul>
+        </div>
+      </div>
+      <div class="honest">
+        <svg aria-hidden="true"><use href="#m-puff"/></svg>
+        <div>
+          <p>We give odds, not promises.</p>
+          <p>The forecast is sharpest where there is a wind reading on or near your water. If your club has none, a club plan can add one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing ice" id="pricing" aria-labelledby="pr-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="pr-title">Free for your home club</h2>
+        <p>Pay when you want the full briefing, or bluepuff at every club and open meeting you sail.</p>
+        <div class="bill" role="group" aria-label="Billing period">
+          <button type="button" data-bill="year" aria-pressed="true">Yearly</button>
+          <button type="button" data-bill="month" aria-pressed="false">Monthly</button>
+        </div>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Free</h3>
+          <div class="price"><b>$0</b></div>
+          <p class="per">for as long as you like</p>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Your home club</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Today and tomorrow</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Wind and race call at the gun</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Join the launch list</a>
+        </article>
+        <article class="plan feature">
+          <h3>Racer</h3>
+          <div class="price"><b data-year="$49" data-month="$6.99">$49</b><span data-year="a year" data-month="a month">a year</span></div>
+          <p class="per" data-year="About $4 a month" data-month="Or $49 a year">About $4 a month</p>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>The full briefing: shifts, rig, tide and chop</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Wind corrected with on-water stations</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Any club you sail from</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Race office notices and live club wind</li>
+          </ul>
+          <a class="btn btn-ice" href="#join">Join the launch list</a>
+        </article>
+        <article class="plan">
+          <h3>Racer Pro</h3>
+          <div class="price"><b data-year="$99" data-month="$12.99">$99</b><span data-year="a year" data-month="a month">a year</span></div>
+          <p class="per" data-year="About $8 a month" data-month="Or $99 a year">About $8 a month</p>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Everything in Racer</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Regatta mode for away venues</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>The full spread of all 51 runs</li>
+          </ul>
+          <a class="btn btn-ghost" href="#join">Join the launch list</a>
+        </article>
+      </div>
+      <p class="price-note">Launch prices, in US dollars. The App Store and Google Play set the price in your currency. Club licences are invoiced in euros.</p>
+    </div>
+  </section>
+
+  <section class="clubs" id="clubs" aria-labelledby="cl-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="cl-title">Run race day with it</h2>
+        <p>A club licence gives every member the full briefing, and gives the race office one place to make and share the call.</p>
+      </div>
+      <div class="club-grid">
+        <ul class="club-feats">
+          <li><svg aria-hidden="true"><use href="#i-flag"/></svg><div><b>Race office view</b><span>See the call for every race in the programme, and send notices straight to members' phones.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-mast"/></svg><div><b>Your own wind sensor</b><span>A solar wind sensor for your committee boat, mark or clubhouse mast. It sharpens every forecast for your water.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-board"/></svg><div><b>Clubhouse screen</b><span>Live wind and the day's call on a screen in the bar.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-cal"/></svg><div><b>Regatta pages</b><span>A forecast page for your open meeting that visiting sailors can open without the app.</span></div></li>
+        </ul>
+        <div>
+          <div class="table-box">
+            <table class="tiers">
+              <caption>Club licences</caption>
+              <thead><tr><th scope="col">Plan</th><th scope="col">Per year</th><th scope="col">Includes</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Club</th><td class="eur">€590</td><td>Up to 50 sailors<small>Full briefing for members, race office view</small></td></tr>
+                <tr><th scope="row">Club Plus</th><td class="eur">€990</td><td>Up to 150 sailors<small>One wind sensor, two-year term</small></td></tr>
+                <tr><th scope="row">Club Pro</th><td class="eur">€1,690</td><td>Up to 250 sailors<small>Two sensors, regatta pages, five coach Racer Pro seats, two-year term</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sensor-note">We ship the sensors ready to go and your club mounts them. They stay bluepuff's, and we look after them for the length of the licence.</p>
+        </div>
+      </div>
+
+      <form class="club-form" id="club-form" data-endpoint="" novalidate>
+        <h3>Ask about your club</h3>
+        <div class="f"><label for="cf-club">Club name</label><input id="cf-club" name="club" required autocomplete="organization"></div>
+        <div class="f"><label for="cf-country">Country</label><input id="cf-country" name="country" required autocomplete="country-name"></div>
+        <div class="f"><label for="cf-size">Racing sailors</label>
+          <select id="cf-size" name="size"><option>Up to 50</option><option>51 to 150</option><option>151 to 250</option><option>More than 250</option></select></div>
+        <div class="f"><label for="cf-email">Your email</label><input id="cf-email" name="email" type="email" required autocomplete="email"></div>
+        <div class="actions"><button class="btn btn-blue" type="submit">Send</button><p class="form-msg" role="status" aria-live="polite"></p></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="faq ice" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="faq-title">Questions sailors ask</h2></div>
+      <div>
+        <details><summary>Can I download bluepuff yet?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Not yet. bluepuff is coming to iPhone and Android. Join the launch list and we will email you once, on the day it is out.</p></details>
+        <details><summary>What does the race call percentage mean?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>We run your race window through 51 versions of the forecast. The percentage is the share of those runs where the wind at your first gun stays inside your class's racing limits. 98% means 50 of the 51 runs say you will race.</p></details>
+        <details><summary>Does it work if my club has no wind station?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Yes, from the forecast models and the nearest stations. It is sharpest where there is an on-water wind reading near your course, which is why club plans can include a sensor.</p></details>
+        <details><summary>Which clubs are covered?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Briefings are built for 100 clubs in Europe and Australia so far. If yours is missing, tell us through the club form and we will add it.</p></details>
+        <details><summary>Which classes does it know?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Wind limits and rig bands for the classes most clubs race, including ILCA, 420, RS200, Optimist and Moth.</p></details>
+        <details><summary>Does it cover tides and waves?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Yes. High and low water, the stream through your race window, and chop worked out from wind, fetch and depth. On open water it adds swell.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-title">
+    <svg class="close-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-puff"/></svg>
+    <div class="wrap">
+      <h2 id="close-title">The gun goes at 11:00. <span>Know what it'll be blowing.</span></h2>
+      <form class="signup" data-endpoint="" novalidate>
+        <label for="email-close">Get bluepuff the day it launches</label>
+        <div class="field-row">
+          <input id="email-close" name="email" type="email" autocomplete="email" placeholder="you@yourclub.org" required>
+          <button class="btn btn-cta" type="submit">Join the launch list</button>
+        </div>
+        <p class="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <img src="assets/wordmark.png" alt="bluepuff" width="640" height="129" loading="lazy">
+    <p>Forecast data: ECMWF and DWD (CC BY 4.0), Météo-France, Copernicus Marine Service, via Open-Meteo. Station data from national weather services. Forecasts are guidance: the race officer's call is final.</p>
+    <nav aria-label="Footer"><a href="#race-day">Race day</a><a href="#pricing">Pricing</a><a href="#clubs">For clubs</a><a href="#faq">FAQ</a><span>© 2026 bluepuff</span></nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- header ---------- */
+  var head = document.querySelector(".site-head");
+  var menuBtn = document.querySelector(".menu-btn"), nav = document.getElementById("nav");
+  menuBtn.addEventListener("click", function(){
+    var open = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open);
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  });
+  nav.addEventListener("click", function(e){ if(e.target.tagName === "A"){ nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); }});
+  addEventListener("scroll", function(){ head.classList.toggle("scrolled", scrollY > 8); }, {passive:true});
+
+  /* ---------- sample briefing data (synthetic) ---------- */
+  var T = ["10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00"];
+  var WIND = [10,11,12,12,13,13,14,15,15];
+  var GUST = [14,15,17,17,18,18,19,21,21];
+  var DIR  = [210,212,218,220,224,228,238,239,240];
+  var STREAM = [0.6,0.7,0.8,0.8,0.7,0.5,0.3,0.1,0.2];
+  var CHOP = [0.30,0.30,0.35,0.35,0.40,0.40,0.45,0.50,0.50];
+  var CLASSES = {
+    ilca:{name:"ILCA 6", min:5, gust:28, light:8, heavy:14},
+    "420":{name:"420", min:5, gust:25, light:7, heavy:13},
+    oppy:{name:"Optimist", min:4, gust:20, light:6, heavy:11}
+  };
+  var RIG = {
+    light:"Light air. Ease outhaul and vang for a deeper sail, sit forward and steer smoothly.",
+    medium:"Medium. Vang on, outhaul two fists off the boom, full hike.",
+    heavy:"Heavy. Vang hard on, outhaul and cunningham tight to flatten and depower."
+  };
+  // 51 fixed ensemble offsets (deterministic), roughly normal, sd about 2.2 kn
+  var OFF = (function(){ var a=[], s=7; function r(){ s=(s*16807)%2147483647; return s/2147483647; }
+    for(var i=0;i<51;i++){ var u=0; for(var k=0;k<6;k++) u+=r(); a.push((u-3)*2.2*1.41); } return a; })();
+
+  var state = {cls:"ilca", i:2};
+  var compass = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+  function card(d){ return compass[Math.round(d/22.5)%16]; }
+  var $ = function(id){ return document.getElementById(id); };
+  var runsBox = $("c-runs");
+  for(var r=0;r<51;r++){ runsBox.appendChild(document.createElement("i")); }
+  var cap = document.createElement("span"); cap.className="runs-cap"; runsBox.appendChild(cap);
+  var dots = runsBox.querySelectorAll("i");
+
+  function render(){
+    var c = CLASSES[state.cls], i = state.i;
+    var w = WIND[i], g = GUST[i], d = DIR[i];
+    var inside = 0;
+    OFF.forEach(function(o, k){
+      var rw = Math.max(0, w + o), rg = rw * (g / w);
+      var ok = rw >= c.min && rg <= c.gust;
+      if(ok) inside++;
+      dots[k].classList.toggle("out", !ok);
+    });
+    var pct = Math.round(inside / 51 * 100);
+    $("c-pct").textContent = pct + "%";
+    var pill = $("c-pill");
+    pill.className = "pill " + (pct >= 70 ? "on" : pct >= 40 ? "doubt" : "off");
+    pill.textContent = pct >= 70 ? "Racing on" : pct >= 40 ? "In doubt" : "Unlikely";
+    $("c-text").textContent = "chance the wind stays inside " + c.name + " limits at the gun";
+    cap.textContent = inside + " of 51 forecast runs inside the limits (gusts up to " + c.gust + " kn)";
+    $("c-kn").textContent = w; $("c-gust").textContent = g;
+    $("c-dir").textContent = card(d) + " " + d + "°";
+    $("c-arrow").style.transform = "rotate(" + d + "deg)";
+    // shift over the next two hours
+    var j = Math.min(i + 4, DIR.length - 1), sh = DIR[j] - d;
+    $("c-shift").innerHTML = Math.abs(sh) >= 10
+      ? "Right " + sh + "° by " + T[j] + ". <span class=\"tack p\">Port</span> pays early; after it, <span class=\"tack s\">starboard</span> is lifted."
+      : "Steady around " + card(d) + ". Play the puffs rather than a side.";
+    var band = w < c.light ? "light" : w > c.heavy ? "heavy" : "medium";
+    $("c-rig").textContent = RIG[band];
+    var st = STREAM[i];
+    $("c-tide").textContent = i < 6
+      ? "Ebb " + st.toFixed(1) + " kn setting SSW, against the breeze."
+      : (st < 0.2 ? "Slack water around the gun." : "Flood starting, " + st.toFixed(1) + " kn setting NNE.");
+    $("c-chop").textContent = (i < 6 ? "Steep wind-against-tide chop, " : "Moderate chop, ") + CHOP[i].toFixed(2) + " m every 3 s.";
+    $("gun-out").textContent = T[i];
+    wind.set(w, g, d);
+  }
+
+  /* ---------- wind field ---------- */
+  var wind = (function(){
+    var quiet = null, cv = $("wind"), ctx = cv.getContext("2d"), W=0, H=0, dpr=1, parts=[], puffs=[], tgt={kn:12,g:17,dir:218}, cur={kn:12,g:17,dir:218}, running=false, visible=true, raf=0;
+    function size(){
+      dpr = Math.min(2, devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      var n = Math.min(420, Math.round(W * H / 3200));
+      parts = []; for(var k=0;k<n;k++) parts.push(spawn({}));
+      var P=[[.55,.62,.22],[.12,.12,.16],[.86,.2,.18],[.3,.95,.2],[.95,.85,.17],[.7,.05,.14]];
+      puffs = P.map(function(a,k){ return {x:a[0]*W, y:a[1]*H, r:Math.max(110, a[2]*Math.max(W,H)*.9), s:.7 + k*.06}; });
+      var hc = document.querySelector(".hero-copy"), cr = hc.getBoundingClientRect(), br = cv.getBoundingClientRect();
+      quiet = {x0:cr.left-br.left-20, y0:cr.top-br.top-20, x1:cr.right-br.left+20, y1:cr.bottom-br.top+20};
+    }
+    function spawn(o){ o.x = Math.random()*W; o.y = Math.random()*H; o.life = 140 + Math.random()*200; o.tr = []; return o; }
+    var clock = 0;
+    function angle(x, y){
+      // flow towards (dir + 180), bent gently so streaks read as moving air over water
+      var bend = 0.22 * Math.sin(x * .0042 + clock * .004) * Math.cos(y * .0051 - clock * .003);
+      return (cur.dir + 180) * Math.PI / 180 + bend;
+    }
+    function wrapP(o, m){ var w = false; if(o.x < -m){ o.x += W + 2*m; w = true; } if(o.x > W + m){ o.x -= W + 2*m; w = true; } if(o.y < -m){ o.y += H + 2*m; w = true; } if(o.y > H + m){ o.y -= H + 2*m; w = true; } return w; }
+    function boost(x, y){ var b = 0; for(var k=0;k<puffs.length;k++){ var p=puffs[k], dx=x-p.x, dy=y-p.y; b = Math.max(b, Math.exp(-(dx*dx+dy*dy)/(p.r*p.r))); } return b; }
+    function frame(step){
+      clock += step;
+      cur.kn += (tgt.kn - cur.kn) * .04; cur.g += (tgt.g - cur.g) * .04;
+      var dd = ((tgt.dir - cur.dir + 540) % 360) - 180; cur.dir += dd * .04;
+      var a0 = (cur.dir + 180) * Math.PI / 180, vx = Math.sin(a0), vy = -Math.cos(a0);
+      var base = cur.kn * .13 * step, gf = cur.g / Math.max(cur.kn, 1);
+      ctx.fillStyle = "#0A4DA8"; ctx.fillRect(0,0,W,H);
+      for(var k=0;k<puffs.length;k++){
+        var p = puffs[k]; p.x += vx * base * p.s * .45; p.y += vy * base * p.s * .45; wrapP(p, p.r);
+        var gr = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+        gr.addColorStop(0,"rgba(4,31,68,.62)"); gr.addColorStop(.6,"rgba(4,31,68,.3)"); gr.addColorStop(1,"rgba(4,31,68,0)");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r*1.35,p.r*.8,a0,0,Math.PI*2); ctx.fill();
+      }
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for(var q=0;q<parts.length;q++){
+        var o = parts[q], b = boost(o.x, o.y), sp = base * (1 + (gf - 1) * 1.8 * b), an = angle(o.x, o.y);
+        if(step > 0){
+          o.tr.push(o.x, o.y); if(o.tr.length > 28) o.tr.splice(0, 2);
+          o.x += Math.sin(an) * sp; o.y += -Math.cos(an) * sp; o.life -= step;
+          if(o.life < 0){ spawn(o); continue; }
+          if(wrapP(o, 30)) o.tr = [];
+        } else {
+          // still frame: draw a straight streak
+          o.tr = []; for(var z=12; z>0; z--) o.tr.push(o.x - vx*z*cur.kn*.16, o.y - vy*z*cur.kn*.16);
+        }
+        if(o.tr.length < 4) continue;
+        var fade = Math.min(1, o.life / 40, (o.tr.length) / 10);
+        if(quiet && o.x > quiet.x0 && o.x < quiet.x1 && o.y > quiet.y0 && o.y < quiet.y1) fade *= .3;
+        var hot = b > .5;
+        ctx.strokeStyle = hot ? "rgba(255,210,63," + ((.3 + b*.5) * fade) + ")" : "rgba(242,248,255," + ((.13 + b*.22) * fade) + ")";
+        ctx.lineWidth = hot ? 1.7 : 1.2;
+        ctx.beginPath(); ctx.moveTo(o.tr[0], o.tr[1]);
+        for(var t=2;t<o.tr.length;t+=2) ctx.lineTo(o.tr[t], o.tr[t+1]);
+        ctx.lineTo(o.x, o.y); ctx.stroke();
+      }
+    }
+    var last = 0;
+    function loop(t){ var step = last ? Math.min(3, (t - last) / 16.7) : 1; last = t; frame(step); raf = requestAnimationFrame(loop); }
+    function start(){ if(running || reduce) return; running = true; last = 0; raf = requestAnimationFrame(loop); }
+    function stop(){ running = false; cancelAnimationFrame(raf); }
+    function still(){ cur.kn = tgt.kn; cur.g = tgt.g; cur.dir = tgt.dir; base0(); }
+    function base0(){ frame(0); }
+    size();
+    var ro = new ResizeObserver(function(){ size(); if(!running) still(); }); ro.observe(cv);
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(es){ visible = es[0].isIntersecting; visible && !document.hidden ? start() : stop(); }).observe(cv);
+    }
+    document.addEventListener("visibilitychange", function(){ document.hidden ? stop() : (visible && start()); });
+    return {
+      set:function(kn, g, dir){ tgt.kn = kn; tgt.g = g; tgt.dir = dir; if(!running) still(); },
+      start:start
+    };
+  })();
+
+  /* ---------- controls ---------- */
+  $("gun").addEventListener("input", function(e){ state.i = +e.target.value; render(); });
+  document.querySelectorAll(".classes button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".classes button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+      state.cls = b.dataset.class; render();
+    });
+  });
+  document.querySelectorAll(".bill button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".bill button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+      var k = b.dataset.bill;
+      document.querySelectorAll("[data-" + k + "]").forEach(function(el){ el.textContent = el.dataset[k]; });
+    });
+  });
+  render(); wind.start();
+
+  /* ---------- forms ---------- */
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  document.querySelectorAll("form[data-endpoint]").forEach(function(f){
+    f.addEventListener("submit", function(e){
+      e.preventDefault();
+      var msg = f.querySelector(".form-msg"), btn = f.querySelector("button[type=submit]"), bad = null;
+      f.querySelectorAll("input[required]").forEach(function(inp){
+        var ok = inp.type === "email" ? EMAIL.test(inp.value.trim()) : inp.value.trim().length > 0;
+        inp.setAttribute("aria-invalid", !ok); if(!ok && !bad) bad = inp;
+      });
+      msg.classList.remove("err");
+      if(bad){
+        msg.classList.add("err");
+        msg.textContent = bad.type === "email" ? "Check your email address: it needs an @ and a domain." : "Fill in " + f.querySelector("label[for=" + bad.id + "]").textContent.toLowerCase() + ".";
+        bad.focus(); return;
+      }
+      var url = f.dataset.endpoint;
+      if(!url){ msg.textContent = "This preview isn't connected to a mailing list yet, so nothing was sent."; return; }
+      btn.disabled = true; msg.textContent = "Sending…";
+      fetch(url, {method:"POST", body:new FormData(f)}).then(function(r){
+        if(!r.ok) throw 0;
+        msg.textContent = f.id === "club-form" ? "Thanks. We'll reply to you within two working days." : "You're on the list. We'll email you once, on launch day.";
+        f.reset();
+      }).catch(function(){
+        msg.classList.add("err"); msg.textContent = "That didn't go through. Check your connection and try again.";
+      }).finally(function(){ btn.disabled = false; });
+    });
+  });
+})();
+</script>
+<!--ARTIFACT-END-->
+</body>
+</html>
