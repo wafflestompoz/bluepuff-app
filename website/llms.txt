@@ -1,0 +1,19 @@
+# bluepuff
+
+> bluepuff is a race-day forecast app for dinghy sailors. For each club and class it gives the chance of racing at the first gun (the share of 51 ensemble forecast runs in which wind stays inside the class's limits), expected wind shifts and which tack they lift, rig setup by wind band, and tide, stream and chop on the course. Wind is corrected with on-water stations and club-owned sensors. Coming to iPhone and Android; not yet released.
+
+## Pricing (US$)
+- Free: home club, today and tomorrow, wind and race call
+- Racer: $6.99 a month or $49 a year, full briefing at any club
+- Racer Pro: $12.99 a month or $99 a year, adds regatta mode and the full forecast spread
+
+## Club licences (per year)
+- Club €590 (up to 50 sailors)
+- Club Plus €990 (up to 150 sailors, one wind sensor, two-year term)
+- Club Pro €1,690 (up to 250 sailors, two sensors, regatta pages, five coach seats, two-year term)
+
+## Coverage
+- 100 clubs in Europe and Australia so far
+
+## Data
+- ECMWF, DWD ICON, Météo-France AROME, Copernicus Marine, via Open-Meteo; national weather service station data
